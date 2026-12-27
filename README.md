@@ -23,11 +23,26 @@ To use the shell with a Fable clone you already have, run this inside that clone
 
 ```bash
 echo 'use flake github:eagle-k/fable-nix' >> .envrc
-printf '.envrc\n.direnv/\n' >> .git/info/exclude
+printf '.envrc\n.direnv/\n' >> "$(git rev-parse --git-path info/exclude)"
 direnv allow
 ```
 
 Without direnv, run `nix develop github:eagle-k/fable-nix`.
+
+## Worktrees
+
+To work on several Fable branches at once, create the worktrees in `worktrees/`, which Git ignores here. The shell applies to them without further setup. From the `Fable` directory:
+
+```bash
+git worktree add ../worktrees/my-branch -b my-branch
+cd ../worktrees/my-branch
+dotnet tool restore
+dotnet husky install --allow-roll-forward
+```
+
+The last two commands set up Fable's commit hooks. Without them, commits in a new worktree fail.
+
+Each worktree has its own build output and dependencies, so its first build is a full one.
 
 ## Status
 
