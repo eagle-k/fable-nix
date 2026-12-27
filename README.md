@@ -19,10 +19,10 @@ cd Fable
 ./build.sh test javascript
 ```
 
-To use the shell with a Fable clone you already have, run this inside that clone:
+To use the shell with a Fable clone you already have, run this inside that clone. It appends to `.envrc`, so any settings you already have there are kept:
 
 ```bash
-echo 'use flake github:eagle-k/fable-nix' > .envrc
+echo 'use flake github:eagle-k/fable-nix' >> .envrc
 printf '.envrc\n.direnv/\n' >> .git/info/exclude
 direnv allow
 ```
@@ -35,11 +35,23 @@ Only `x86_64-linux` is supported.
 
 Tested on 2026-12-27 with Fable [`b21782613`](https://github.com/fable-compiler/Fable/commit/b21782613a2fa353ec1fe155e08be2f8f8cd2615), with `/lib64` hidden so that nix-ld could not help. The JavaScript, TypeScript, Python, Rust, Dart, BEAM, integration and standalone tests passed. PHP, the optional Rust features and other Python versions were not tested.
 
+To reproduce the tested setup, check out that revision before running the tests. Starting from the `fable-nix` directory:
+
+```bash
+git clone https://github.com/fable-compiler/Fable
+cd Fable
+git switch --detach b21782613a2fa353ec1fe155e08be2f8f8cd2615
+LC_ALL=C.UTF-8 ./build.sh test javascript
+```
+
+Replace `javascript` with `typescript`, `python`, `rust`, `dart`, `beam`, `integration` or `standalone` for the other tests. `LC_ALL` is set because some .NET tests at this revision fail in languages that FSharp.Core is translated into ([Fable#5520](https://github.com/fable-compiler/Fable/pull/5520)).
+
 ## Updating
 
 After `nix flake update`, check that:
 
 - `dotnet --version` works inside the Fable clone. Its `global.json` selects the SDK version.
+- `ruff --version` matches the version in Fable's `uv.lock`. It is pinned in `flake.nix`, so `nix flake update` does not change it.
 - `./build.sh test beam` passes. It starts executables built by the .NET SDK, which need the patched template from SDK 10.
 
 ## License

@@ -14,6 +14,19 @@
         combinePackages [ sdk_11_0-bin sdk_10_0-bin ];
       dotnetRoot = "${dotnet}/share/dotnet";
 
+      # The ruff that uv installs from PyPI does not start on NixOS without
+      # nix-ld, and `uv run ruff` then falls back to the one on PATH. This is the
+      # static release build. Keep the version in sync with Fable's uv.lock.
+      ruff = pkgs.stdenvNoCC.mkDerivation rec {
+        pname = "ruff";
+        version = "0.17.6";
+        src = pkgs.fetchurl {
+          url = "https://github.com/astral-sh/ruff/releases/download/${version}/ruff-x86_64-unknown-linux-musl.tar.gz";
+          hash = "sha256-PI1aQmRVjfixWHzjJAm2WAabah71v+TSeUMesdtioYM=";
+        };
+        installPhase = "install -Dm755 ruff $out/bin/ruff";
+      };
+
       # Same OTP major version as CI.
       beam = pkgs.beam.packages.erlang_27;
     in {
@@ -28,9 +41,7 @@
           # Python (also needs the Rust toolchain, for fable-library-core)
           pkgs.python313
           pkgs.uv
-          # The ruff that uv installs from PyPI does not start on NixOS without
-          # nix-ld. `uv run ruff` then falls back to this one.
-          pkgs.ruff
+          ruff
 
           # Rust
           pkgs.cargo
