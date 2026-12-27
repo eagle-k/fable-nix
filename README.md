@@ -1,0 +1,47 @@
+# fable-nix
+
+A Nix development shell for working on the [Fable](https://github.com/fable-compiler/Fable) compiler, including on NixOS without nix-ld.
+
+It provides .NET SDK 11 with the .NET 10 runtime, Node.js 26, Python 3.13 with uv, Rust, Dart, and Erlang/OTP 27 with rebar3. This is a personal project, not an official part of Fable.
+
+## Usage
+
+You need Nix with flakes enabled, and [direnv](https://direnv.net/) (ideally with [nix-direnv](https://github.com/nix-community/nix-direnv)).
+
+Clone Fable inside this repository, where Git ignores it:
+
+```bash
+git clone https://github.com/eagle-k/fable-nix
+cd fable-nix
+git clone https://github.com/fable-compiler/Fable
+direnv allow
+cd Fable
+./build.sh test javascript
+```
+
+To use the shell with a Fable clone you already have, run this inside that clone:
+
+```bash
+echo 'use flake github:eagle-k/fable-nix' > .envrc
+printf '.envrc\n.direnv/\n' >> .git/info/exclude
+direnv allow
+```
+
+Without direnv, run `nix develop github:eagle-k/fable-nix`.
+
+## Status
+
+Only `x86_64-linux` is supported.
+
+Tested on 2026-12-27 with Fable [`b21782613`](https://github.com/fable-compiler/Fable/commit/b21782613a2fa353ec1fe155e08be2f8f8cd2615), with `/lib64` hidden so that nix-ld could not help. The JavaScript, TypeScript, Python, Rust, Dart, BEAM, integration and standalone tests passed. PHP, the optional Rust features and other Python versions were not tested.
+
+## Updating
+
+After `nix flake update`, check that:
+
+- `dotnet --version` works inside the Fable clone. Its `global.json` selects the SDK version.
+- `./build.sh test beam` passes. It starts executables built by the .NET SDK, which need the patched template from SDK 10.
+
+## License
+
+[MIT](LICENSE)
