@@ -1,5 +1,7 @@
 # fable-nix
 
+[![Test](https://github.com/eagle-k/fable-nix/actions/workflows/test.yml/badge.svg)](https://github.com/eagle-k/fable-nix/actions/workflows/test.yml)
+
 A Nix development shell for working on the [Fable](https://github.com/fable-compiler/Fable) compiler, including on NixOS without nix-ld.
 
 It provides .NET SDK 11 with the .NET 10 runtime, Node.js 26, Python 3.13 with uv, Rust, Dart, and Erlang/OTP 27 with rebar3. This is a personal project, not an official part of Fable.
@@ -47,6 +49,8 @@ Each worktree has its own build output and dependencies, so its first build is a
 ## Status
 
 Only `x86_64-linux` is supported.
+
+Every week, CI runs the test suites from Fable's `main` branch in a container that, like NixOS without nix-ld, has no `/lib64` loader.
 
 Tested on 2026-12-27 with Fable [`b21782613`](https://github.com/fable-compiler/Fable/commit/b21782613a2fa353ec1fe155e08be2f8f8cd2615), with `/lib64` hidden so that nix-ld could not help. The JavaScript, TypeScript, Python, Rust, Dart, BEAM, integration and standalone tests passed. PHP, the optional Rust features and other Python versions were not tested.
 
